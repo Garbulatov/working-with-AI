@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "workspaces": ["backend", "frontend"],
+  "scripts": {
+    "dev": "concurrently \"npm start -w backend\" \"npm run dev -w frontend\""
+  },
+  "devDependencies": { "concurrently": "^9" }
+}

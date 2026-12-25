@@ -1,0 +1,1 @@
+{ "name": "backend", "type": "module", "scripts": { "start": "node server.js" }, "dependencies": { "fastify": "^5", "dotenv": "^17" } }
