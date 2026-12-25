@@ -1,3 +1,4 @@
+// Правила игры: очки, сложность, порядок вопросов.
 import { useState } from 'react';
 import { saveResult } from '../../api/quiz.js';
 
@@ -5,7 +6,7 @@ const closest = (questions, level) =>
   [...questions].sort((a, b) => Math.abs(a.difficulty - level) - Math.abs(b.difficulty - level))[0];
 
 // Верный ответ повышает уровень игрока, ошибка понижает.
-export function useGame(quiz) {
+export function useGame(quiz, onFinish) {
   const [level, setLevel] = useState(2);
   const [question, setQuestion] = useState(() => closest(quiz.questions, 2));
   const [used, setUsed] = useState([]);
@@ -28,6 +29,7 @@ export function useGame(quiz) {
   const save = () => {
     setSaveError('');
     saveResult({ quizId: quiz.id, score, level, answers: used })
+      .then(onFinish)
       .catch((error) => setSaveError(error.message));
   };
 

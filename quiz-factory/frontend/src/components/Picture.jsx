@@ -1,3 +1,4 @@
+// Картинка вопроса с автором и повтором при сбое.
 import { useState } from 'react';
 
 export default function Picture({ image }) {

@@ -1,3 +1,4 @@
+// Редактор квиза.
 import { useState } from 'react';
 import { updateQuiz } from '../../api/quiz.js';
 import { useQuiz } from '../../hooks/useQuiz.js';

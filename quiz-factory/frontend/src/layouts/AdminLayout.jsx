@@ -1,3 +1,4 @@
+// Шапка с меню, общая для всех экранов.
 import { Link, NavLink, Outlet } from 'react-router-dom';
 
 export default function AdminLayout() {

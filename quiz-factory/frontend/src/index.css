@@ -41,3 +41,6 @@ summary { cursor: pointer; color: var(--violet); font-weight: 600; }
 figure { margin: 16px 0; } img { max-width: 100%; max-height: 360px; border-radius: 18px; }
 blockquote { margin: 12px 0; padding-left: 12px; border-left: 4px solid var(--violet); }
 .good { color: #137a57; } .bad, .error { color: #b4233a; }
+.card.passed { border: 5px solid #16a36a; }
+.option.right { background: #c9f5dc; opacity: 1; }
+.option.wrong { background: #ffd6de; opacity: 1; }

@@ -1,3 +1,4 @@
+// Экран темы: кнопка создания квизов и источники.
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { createQuizzes, getSource } from '../../api/quiz.js';

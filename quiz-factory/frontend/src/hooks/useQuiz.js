@@ -1,3 +1,4 @@
+// Находит квиз по номеру из адреса страницы.
 import { useParams } from 'react-router-dom';
 import { getQuizzes } from '../api/quiz.js';
 import { useAsync } from './useAsync.js';

@@ -1,3 +1,4 @@
+// Общение с ИИ: выбор трендов и создание вопросов.
 // Всё общение с ИИ (любой OpenAI-совместимый API).
 async function askJson(prompt) {
   const { AI_API_KEY, AI_BASE_URL = 'https://api.deepseek.com', AI_MODEL = 'deepseek-flash' } = process.env;
@@ -58,25 +59,41 @@ function prepareQuizzes(quizzes, source) {
     .map((quiz) => ({ ...quiz, questions: quiz.questions.slice(0, 4) }));
 }
 
-async function createSet(source, retry = false) {
+// Пять разных углов, чтобы опросники не повторялись.
+const ANGLES = ['главные факты', 'откуда всё началось', 'детали для знатоков', 'угадай по картинке', 'кто есть кто на картинках'];
+
+// Один запрос к ИИ = один опросник. Так ждать меньше.
+async function createOne(source, angle, index) {
+  const picture = index >= 3 && source.images.length > 0;
   const images = source.images.map((image, i) => `${i}: ${image.caption}`).join('\n');
-  const { quizzes } = await askJson(`Создай 5 разных опросников для молодежи: живо, с юмором, на русском. Только JSON:
-{"quizzes":[{"title":"","type":"choice","questions":[{"text":"","options":["","","",""],"answer":0,"difficulty":1,"quote":"","image":null}]}]}
-Опросники 1-3: type "choice", quote - дословный фрагмент ТЕКСТА.
-Опросники 4-5: type "picture" (угадай по картинке), image - номер картинки, quote - дословный фрагмент её описания.
-В каждом ровно 4 вопроса, difficulty 1-3. Только факты из материала. Без картинок все опросники "choice".
-${retry ? 'Предыдущая попытка не прошла проверку: сделай цитаты максимально точными, дословными и скопированными из материалов ниже.' : ''}
+  const prompt = `Создай 1 опросник для молодежи на русском, тема подборки: "${angle}".
+Игрок НЕ видит материал. Каждый вопрос должен быть понятен сам по себе: назови, о чём речь.
+Запрещены слова "в тексте", "в статье", "в материале", "упоминается".
+Только JSON: {"quizzes":[{"title":"","type":"${picture ? 'picture' : 'choice'}","questions":[{"text":"","options":["","","",""],"answer":0,"difficulty":1,"quote":"","image":null}]}]}
+Ровно 5 коротких вопросов, difficulty 1-3, только факты из материала.
+${picture ? 'image - номер картинки, quote - дословный фрагмент её описания.' : 'quote - дословный фрагмент ТЕКСТА.'}
 ТЕКСТ:
-${source.text}
+${source.text.slice(0, 4000)}
 КАРТИНКИ:
-${images || 'нет'}`);
-  return prepareQuizzes(quizzes, source);
+${picture ? images : 'нет'}`;
+
+  // Если ответ не прошёл проверку, пробуем ещё один раз.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const { quizzes } = await askJson(prompt);
+      const clear = quizzes.map((quiz) => ({
+        ...quiz,
+        questions: quiz.questions.filter((q) => !/в тексте|в статье|в материале|упомина/i.test(q.text)),
+      }));
+      const [ready] = prepareQuizzes(clear, source);
+      if (ready) return ready;
+    } catch (error) {
+      if (attempt === 1) throw error;
+    }
+  }
+  throw new Error('ИИ не смог составить понятные вопросы. Повторите или выберите другую тему');
 }
 
-export async function generate(source) {
-  let result = await createSet(source);
-  if (result.length < 5) result = await createSet(source, true);
-
-  if (result.length < 5) throw new Error(`Проверку прошли ${result.length} из 5 опросников. Повторите`);
-  return result.slice(0, 5);
+export function generate(source) {
+  return Promise.all(ANGLES.map((angle, index) => createOne(source, angle, index)));
 }

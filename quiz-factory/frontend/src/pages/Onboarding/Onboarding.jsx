@@ -1,3 +1,4 @@
+// Первый экран: агент задаёт три вопроса.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { questions } from './questions.js';

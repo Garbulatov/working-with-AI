@@ -1,3 +1,4 @@
+// Запуск сервера.
 import 'dotenv/config';
 import Fastify from 'fastify';
 import quizRoutes from './routes/quiz.route.js';

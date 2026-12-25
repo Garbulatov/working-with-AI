@@ -1,3 +1,4 @@
+// Все запросы сайта к серверу.
 async function http(url, method = 'GET', body) {
   const response = await fetch(`/api${url}`, {
     method,

@@ -16,7 +16,7 @@ const tag = (xml, name) => decode(xml.match(new RegExp(`<${name}>([\\s\\S]*?)</$
 
 async function searchNews(query) {
   const url = 'https://www.bing.com/news/search?' + new URLSearchParams({ q: query, format: 'rss', setlang: 'ru', cc: 'RU' });
-  const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  const response = await fetch(url, { signal: AbortSignal.timeout(4000) });
   const xml = await response.text();
   return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)]
     .map(([, item]) => ({
@@ -38,7 +38,7 @@ export async function findTrends(profile) {
     ...profile.platforms.split(', ').map((name) => `${name} тренд`),
     ...profile.interests.split(', ').map((name) => `${name} новинки`),
   ];
-  const results = await Promise.allSettled(queries.slice(0, 8).map(searchNews));
+  const results = await Promise.allSettled(queries.slice(0, 6).map(searchNews));
   const news = results.flatMap((r) => (r.status === 'fulfilled' ? r.value.slice(0, 6) : []));
   if (!news.length) throw new Error('Свежие новости не найдены. Проверьте интернет');
 

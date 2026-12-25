@@ -1,3 +1,4 @@
+// Экран с трендами под ответы игрока.
 import { Link, Navigate } from 'react-router-dom';
 import { getTrends } from '../../api/quiz.js';
 import { useAsync } from '../../hooks/useAsync.js';

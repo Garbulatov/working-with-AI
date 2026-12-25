@@ -1,3 +1,4 @@
+// Какой экран открывать по какому адресу.
 import { Routes, Route } from 'react-router-dom';
 import AdminLayout from './layouts/AdminLayout.jsx';
 import Onboarding from './pages/Onboarding/Onboarding.jsx';

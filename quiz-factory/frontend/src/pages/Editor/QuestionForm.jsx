@@ -1,3 +1,4 @@
+// Форма правки одного вопроса.
 import Picture from '../../components/Picture.jsx';
 
 export default function QuestionForm({ question, onChange }) {
